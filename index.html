@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>MAISON NOIR — Haute Parfumerie</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;700&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Montserrat:wght@200;300;400;500&display=swap" rel="stylesheet">
+<style>
+  /* ---------- RESET ---------- */
+  *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:'Cormorant Garamond',serif;
+    background:#050505;color:#e8dfc9;
+    overflow-x:hidden;overflow-y:hidden;
+  }
+  body.loaded{overflow-y:auto}
+  h1,h2,h3{font-family:'Cinzel',serif;font-weight:400;letter-spacing:2px}
+
+  /* ---------- PRELOADER ---------- */
+  .preloader{
+    position:fixed;inset:0;z-index:10000;background:#050505;
+    display:flex;align-items:center;justify-content:center;flex-direction:column;
+    transition:opacity 1s ease, visibility 1s ease;
+  }
+  .preloader.done{opacity:0;visibility:hidden}
+  .preloader-logo{
+    font-family:'Cinzel',serif;font-size:42px;letter-spacing:12px;color:#c9a961;
+    overflow:hidden;position:relative;
+  }
+  .preloader-logo span{
+    display:inline-block;transform:translateY(100%);
+    animation:letterUp .8s cubic-bezier(.77,0,.175,1) forwards;
+  }
+  .preloader-logo span:nth-child(1){animation-delay:.1s}
+  .preloader-logo span:nth-child(2){animation-delay:.2s}
+  .preloader-logo span:nth-child(3){animation-delay:.3s}
+  .preloader-logo span:nth-child(4){animation-delay:.4s}
+  .preloader-logo span:nth-child(5){animation-delay:.5s}
+  .preloader-logo span:nth-child(6){animation-delay:.6s}
+  .preloader-logo span:nth-child(7){animation-delay:.7s}
+  .preloader-logo span:nth-child(8){animation-delay:.8s}
+  .preloader-logo span:nth-child(9){animation-delay:.9s}
+  .preloader-logo span:nth-child(10){animation-delay:1s}
+  @keyframes letterUp{to{transform:translateY(0)}}
+  .preloader-line{
+    width:0;height:1px;background:linear-gradient(90deg,transparent,#c9a961,transparent);
+    margin-top:30px;animation:lineGrow 2s 1.2s cubic-bezier(.77,0,.175,1) forwards;
+  }
+  @keyframes lineGrow{to{width:200px}}
+  .preloader-sub{
+    margin-top:20px;font-size:11px;letter-spacing:6px;color:#8a7a5a;
+    opacity:0;animation:fadeIn 1s 2s forwards;
+  }
+  @keyframes fadeIn{to{opacity:1}}
+
+  /* ---------- NAVBAR ---------- */
+  nav{
+    position:fixed;top:0;left:0;width:100%;z-index:100;
+    padding:28px 60px;display:flex;justify-content:space-between;align-items:center;
+    transition:all .5s ease;
+  }
+  nav.scrolled{
+    padding:18px 60px;background:rgba(5,5,5,.9);backdrop-filter:blur(20px);
+    border-bottom:1px solid rgba(201,169,97,.1);
+  }
+  .logo{
+    font-family:'Cinzel',serif;font-size:20px;letter-spacing:6px;color:#c9a961;
+    position:relative;
+  }
+  .logo::after{
+    content:'✦';position:absolute;top:-8px;right:-18px;font-size:8px;color:#c9a961;
+    animation:spin 8s linear infinite;
+  }
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .nav-links{display:flex;gap:50px;list-style:none}
+  .nav-links a{
+    color:#e8dfc9;text-decoration:none;font-family:'Montserrat',sans-serif;
+    font-size:11px;letter-spacing:3px;text-transform:uppercase;font-weight:300;
+    position:relative;padding:4px 0;transition:color .4s;
+  }
+  .nav-links a::before{
+    content:'';position:absolute;left:50%;top:-4px;width:0;height:1px;
+    background:#c9a961;transition:all .4s ease;transform:translateX(-50%);
+  }
+  .nav-links a:hover{color:#c9a961}
+  .nav-links a:hover::before{width:100%}
+
+  /* ---------- HERO ---------- */
+  .hero{
+    height:100vh;position:relative;display:flex;align-items:center;justify-content:center;
+    overflow:hidden;
+  }
+  .hero-bg{
+    position:absolute;inset:0;
+    background:
+      radial-gradient(ellipse at 30% 50%, rgba(139,30,50,.25), transparent 50%),
+      radial-gradient(ellipse at 70% 50%, rgba(201,169,97,.15), transparent 50%),
+      radial-gradient(ellipse at 50% 100%, rgba(80,20,40,.3), transparent 60%),
+      #050505;
+    animation:bgShift 15s ease-in-out infinite;
+  }
+  @keyframes bgShift{
+    0%,100%{filter:hue-rotate(0deg)}
+    50%{filter:hue-rotate(15deg)}
+  }
+  .hero-content{position:relative;z-index:2;text-align:center;padding:0 20px}
+  .hero-eyebrow{
+    font-family:'Montserrat',sans-serif;font-size:11px;letter-spacing:8px;
+    color:#c9a961;text-transform:uppercase;margin-bottom:30px;
+    opacity:0;transform:translateY(20px);
+  }
+  .hero-eyebrow.show{animation:fadeUp 1s .3s forwards}
+  .hero-title{
+    font-size:clamp(60px,12vw,180px);line-height:.95;letter-spacing:4px;
+    color:#e8dfc9;position:relative;
+  }
+  .hero-title .word{
+    display:inline-block;overflow:hidden;vertical-align:top;
+  }
+  .hero-title .word span{
+    display:inline-block;transform:translateY(110%);
+  }
+  .hero-title .word.show span{
+    animation:wordUp 1.2s cubic-bezier(.77,0,.175,1) forwards;
+  }
+  @keyframes wordUp{to{transform:translateY(0)}}
+  @keyframes fadeUp{to{opacity:1;transform:translateY(0)}}
+  .hero-sub{
+    margin-top:40px;font-style:italic;font-size:22px;color:#a89878;font-weight:300;
+    opacity:0;transform:translateY(20px);
+  }
+  .hero-sub.show{animation:fadeUp 1s 1.5s forwards}
+  .hero-cta{
+    margin-top:50px;display:flex;gap:25px;justify-content:center;flex-wrap:wrap;
+    opacity:0;
+  }
+  .hero-cta.show{animation:fadeUp 1s 1.8s forwards}
+
+  /* Magnetic Button */
+  .magnetic{
+    display:inline-block;padding:18px 48px;border:1px solid #c9a961;
+    color:#c9a961;text-decoration:none;font-family:'Montserrat',sans-serif;
+    font-size:11px;letter-spacing:4px;text-transform:uppercase;font-weight:300;
+    position:relative;overflow:hidden;transition:color .5s ease;
+    cursor:pointer;background:transparent;
+  }
+  .magnetic span{position:relative;z-index:2;transition:transform .4s ease}
+  .magnetic::before{
+    content:'';position:absolute;inset:0;background:#c9a961;
+    transform:scaleX(0);transform-origin:right;transition:transform .6s cubic-bezier(.77,0,.175,1);z-index:1;
+  }
+  .magnetic:hover{color:#050505}
+  .magnetic:hover::before{transform:scaleX(1);transform-origin:left}
+  .magnetic.filled{background:#c9a961;color:#050505}
+  .magnetic.filled::before{background:#e8dfc9}
+
+  .scroll-hint{
+    position:absolute;bottom:40px;left:50%;transform:translateX(-50%);
+    font-family:'Montserrat',sans-serif;font-size:10px;letter-spacing:4px;
+    color:#8a7a5a;text-transform:uppercase;z-index:2;
+    opacity:0;
+  }
+  .scroll-hint.show{animation:fadeUp 1s 2.2s forwards, bounce 2.5s 3.2s infinite}
+  @keyframes bounce{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,-8px)}}
+
+  /* Floating perfume bottle silhouette */
+  .bottle{
+    position:absolute;right:10%;top:50%;transform:translateY(-50%);
+    width:180px;height:380px;z-index:1;opacity:.4;
+    animation:float 6s ease-in-out infinite;
+  }
+  @keyframes float{0%,100%{transform:translateY(-50%)}50%{transform:translateY(-55%)}}
+  .bottle-body{
+    width:100%;height:70%;background:linear-gradient(135deg,rgba(201,169,97,.15),rgba(139,30,50,.1));
+    border:1px solid rgba(201,169,97,.3);border-radius:8px 8px 20px 20px;
+    position:relative;backdrop-filter:blur(4px);
+  }
+  .bottle-neck{
+    width:40%;height:15%;margin:0 auto;background:linear-gradient(135deg,#c9a961,#8a6a2a);
+    border-radius:4px 4px 0 0;
+  }
+  .bottle-cap{
+    width:50%;height:15%;margin:0 auto;background:linear-gradient(135deg,#c9a961,#6b4f1a);
+    border-radius:6px 6px 2px 2px;
+  }
+
+  /* ---------- SECTIONS ---------- */
+  section{position:relative;padding:140px 60px;overflow:hidden}
+  .section-label{
+    font-family:'Montserrat',sans-serif;font-size:10px;letter-spacing:6px;
+    color:#c9a961;text-transform:uppercase;margin-bottom:20px;
+  }
+  .section-heading{
+    font-size:clamp(40px,6vw,80px);line-height:1.1;color:#e8dfc9;margin-bottom:60px;
+    max-width:900px;
+  }
+  .section-heading em{
+    font-family:'Cormorant Garamond',serif;font-style:italic;color:#c9a961;font-weight:300;
+  }
+
+  /* ---------- PHILOSOPHY ---------- */
+  .philosophy{
+    display:grid;grid-template-columns:1fr 1fr;gap:100px;align-items:center;
+    max-width:1400px;margin:0 auto;
+  }
+  .philosophy-text p{
+    font-size:19px;line-height:1.9;color:#b8a988;margin-bottom:24px;font-weight:300;
+  }
+  .philosophy-visual{
+    height:600px;position:relative;
+    background:linear-gradient(135deg,#1a0f12,#0a0505);
+    border:1px solid rgba(201,169,97,.2);
+    display:flex;align-items:center;justify-content:center;
+    overflow:hidden;
+  }
+  .philosophy-visual::before{
+    content:'';position:absolute;inset:0;
+    background:radial-gradient(circle at center,rgba(201,169,97,.15),transparent 70%);
+    animation:pulse 4s ease-in-out infinite;
+  }
+  @keyframes pulse{0%,100%{opacity:.5}50%{opacity:1}}
+  .bottle-large{
+    width:220px;height:440px;position:relative;z-index:2;
+  }
+  .bottle-large .bottle-cap{width:50%;height:12%}
+  .bottle-large .bottle-neck{width:35%;height:10%}
+  .bottle-large .bottle-body{height:78%}
+
+  /* ---------- COLLECTION ---------- */
+  .collection{background:#08060a}
+  .collection-grid{
+    display:grid;grid-template-columns:repeat(3,1fr);gap:40px;
+    max-width:1400px;margin:0 auto;
+  }
+  .product{
+    position:relative;padding:50px 30px;text-align:center;
+    background:linear-gradient(180deg,#0f0a0d,#050505);
+    border:1px solid rgba(201,169,97,.1);
+    transition:all .6s ease;cursor:pointer;overflow:hidden;
+  }
+  .product::before{
+    content:'';position:absolute;top:0;left:0;right:0;height:1px;
+    background:linear-gradient(90deg,transparent,#c9a961,transparent);
+    transform:scaleX(0);transition:transform .8s ease;
+  }
+  .product:hover{transform:translateY(-10px);border-color:rgba(201,169,97,.4)}
+  .product:hover::before{transform:scaleX(1)}
+  .product-visual{
+    height:280px;display:flex;align-items:center;justify-content:center;
+    margin-bottom:30px;position:relative;
+  }
+  .product-visual::before{
+    content:'';position:absolute;width:200px;height:200px;border-radius:50%;
+    background:radial-gradient(circle,rgba(201,169,97,.2),transparent 70%);
+    transition:transform .6s ease;
+  }
+  .product:hover .product-visual::before{transform:scale(1.3)}
+  .product-bottle{
+    width:100px;height:220px;position:relative;z-index:2;
+    transition:transform .6s ease;
+  }
+  .product:hover .product-bottle{transform:translateY(-10px) rotate(-3deg)}
+  .product-bottle .bottle-cap{width:50%;height:12%}
+  .product-bottle .bottle-neck{width:35%;height:10%}
+  .product-bottle .bottle-body{height:78%}
+  .product-name{
+    font-family:'Cinzel',serif;font-size:22px;letter-spacing:3px;color:#e8dfc9;
+    margin-bottom:8px;
+  }
+  .product-notes{
+    font-style:italic;font-size:14px;color:#8a7a5a;margin-bottom:20px;
+  }
+  .product-price{
+    font-family:'Montserrat',sans-serif;font-size:13px;letter-spacing:2px;color:#c9a961;
+  }
+
+  /* ---------- EXPERIENCE (PARALLAX) ---------- */
+  .experience{
+    height:100vh;display:flex;align-items:center;justify-content:center;
+    position:relative;overflow:hidden;
+  }
+  .experience-bg{
+    position:absolute;inset:-20%;
+    background:
+      radial-gradient(circle at 20% 30%,rgba(139,30,50,.4),transparent 40%),
+      radial-gradient(circle at 80% 70%,rgba(201,169,97,.2),transparent 40%),
+      #050505;
+    will-change:transform;
+  }
+  .experience-content{
+    position:relative;z-index:2;text-align:center;max-width:800px;padding:0 20px;
+  }
+  .experience-quote{
+    font-size:clamp(28px,4vw,52px);font-style:italic;font-weight:300;
+    line-height:1.4;color:#e8dfc9;margin-bottom:30px;
+  }
+  .experience-quote::before,.experience-quote::after{
+    content:'"';color:#c9a961;font-size:1.5em;line-height:0;vertical-align:-.3em;
+  }
+  .experience-author{
+    font-family:'Montserrat',sans-serif;font-size:11px;letter-spacing:5px;
+    color:#c9a961;text-transform:uppercase;
+  }
+
+  /* ---------- CONTACT ---------- */
+  .contact-wrap{
+    max-width:900px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:80px;
+  }
+  .contact-info h3{font-size:28px;color:#e8dfc9;margin-bottom:24px}
+  .contact-info p{color:#a89878;line-height:1.8;margin-bottom:14px;font-size:17px}
+  .contact-info .detail{
+    margin-top:30px;padding-top:30px;border-top:1px solid rgba(201,169,97,.15);
+  }
+  .contact-info .detail-label{
+    font-family:'Montserrat',sans-serif;font-size:10px;letter-spacing:4px;
+    color:#c9a961;text-transform:uppercase;margin-bottom:8px;
+  }
+  form{display:flex;flex-direction:column;gap:30px}
+  .field{position:relative}
+  .field input,.field textarea{
+    width:100%;padding:14px 0;background:transparent;border:none;
+    border-bottom:1px solid rgba(201,169,97,.2);color:#e8dfc9;
+    font-family:'Cormorant Garamond',serif;font-size:17px;outline:none;
+    transition:border-color .4s;
+  }
+  .field textarea{resize:vertical;min-height:80px}
+  .field label{
+    position:absolute;left:0;top:14px;color:#6a5d45;font-size:15px;
+    pointer-events:none;transition:all .4s ease;
+  }
+  .field input:focus,.field textarea:focus{border-bottom-color:#c9a961}
+  .field input:focus+label,.field textarea:focus+label,
+  .field input:not(:placeholder-shown)+label,.field textarea:not(:placeholder-shown)+label{
+    top:-10px;font-size:10px;color:#c9a961;letter-spacing:3px;text-transform:uppercase;
+  }
+
+  /* ---------- FOOTER ---------- */
+  footer{
+    padding:50px 60px;text-align:center;
+    border-top:1px solid rgba(201,169,97,.1);
+  }
+  .footer-logo{
+    font-family:'Cinzel',serif;font-size:24px;letter-spacing:8px;color:#c9a961;
+    margin-bottom:20px;
+  }
+  .footer-tag{
+    font-family:'Montserrat',sans-serif;font-size:10px;letter-spacing:4px;
+    color:#6a5d45;text-transform:uppercase;
+  }
+
+  /* ---------- REVEAL ---------- */
+  .reveal{opacity:0;transform:translateY(40px);transition:opacity 1.2s ease, transform 1.2s ease}
+  .reveal.visible{opacity:1;transform:translateY(0)}
+  .reveal-delay-1{transition-delay:.15s}
+  .reveal-delay-2{transition-delay:.3s}
+  .reveal-delay-3{transition-delay:.45s}
+
+  /* ---------- RESPONSIVE ---------- */
+  @media(max-width:900px){
+    nav{padding:20px 24px}
+    nav.scrolled{padding:14px 24px}
+    .nav-links{display:none}
+    section{padding:80px 24px}
+    .philosophy{grid-template-columns:1fr;gap:50px}
+    .philosophy-visual{height:400px}
+    .collection-grid{grid-template-columns:1fr;gap:30px}
+    .contact-wrap{grid-template-columns:1fr;gap:40px}
+    .bottle{display:none}
+  }
+</style>
+</head>
+<body>
+
+<!-- Preloader -->
+<div class="preloader" id="preloader">
+  <div class="preloader-logo">
+    <span>M</span><span>A</span><span>I</span><span>S</span><span>O</span><span>N</span><span>&nbsp;</span><span>N</span><span>O</span><span>I</span><span>R</span>
+  </div>
+  <div class="preloader-line"></div>
+  <div class="preloader-sub">HAUTE PARFUMERIE · EST. 1887</div>
+</div>
+
+<!-- Navigation -->
+<nav id="nav">
+  <div class="logo">MAISON NOIR</div>
+  <ul class="nav-links">
+    <li><a href="#philosophy">Philosophy</a></li>
+    <li><a href="#collection">Collection</a></li>
+    <li><a href="#experience">Experience</a></li>
+    <li><a href="#contact">Atelier</a></li>
+  </ul>
+</nav>
+
+<!-- Hero -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="bottle">
+    <div class="bottle-cap"></div>
+    <div class="bottle-neck"></div>
+    <div class="bottle-body"></div>
+  </div>
+  <div class="hero-content">
+    <div class="hero-eyebrow" id="heroEyebrow">— A Symphony of Scent —</div>
+    <h1 class="hero-title">
+      <span class="word" id="word1"><span>Essence</span></span><br/>
+      <span class="word" id="word2"><span>of&nbsp;Elegance</span></span>
+    </h1>
+    <p class="hero-sub" id="heroSub">Where rare ingredients meet timeless artistry</p>
+    <div class="hero-cta" id="heroCta">
+      <a href="#collection" class="magnetic filled"><span>Discover the Collection</span></a>
+      <a href="#philosophy" class="magnetic"><span>Our Heritage</span></a>
+    </div>
+  </div>
+  <div class="scroll-hint" id="scrollHint">SCROLL ↓</div>
+</section>
+
+<!-- Philosophy -->
+<section id="philosophy">
+  <div class="philosophy">
+    <div class="philosophy-text">
+      <div class="section-label reveal">— Our Philosophy —</div>
+      <h2 class="section-heading reveal reveal-delay-1">A legacy <em>woven</em> in scent and shadow</h2>
+      <p class="reveal reveal-delay-2">For over a century, Maison Noir has cultivated the rarest essences from the gardens of Grasse, the forests of Mysore, and the spice markets of the Orient.</p>
+      <p class="reveal reveal-delay-3">Each fragrance is a quiet rebellion — a composition of patience, memory, and the invisible architecture of emotion.</p>
+    </div>
+    <div class="philosophy-visual reveal">
+      <div class="bottle-large">
+        <div class="bottle-cap"></div>
+        <div class="bottle-neck"></div>
+        <div class="bottle-body"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Collection -->
+<section class="collection" id="collection">
+  <div style="text-align:center;margin-bottom:80px">
+    <div class="section-label reveal">— The Collection —</div>
+    <h2 class="section-heading reveal reveal-delay-1" style="margin:20px auto 0">Signature <em>Fragrances</em></h2>
+  </div>
+  <div class="collection-grid">
+    <div class="product reveal">
+      <div class="product-visual">
+        <div class="product-bottle">
+          <div class="bottle-cap"></div>
+          <div class="bottle-neck"></div>
+          <div class="bottle-body" style="background:linear-gradient(135deg,rgba(139,30,50,.3),rgba(80,20,40,.2));border-color:rgba(180,80,100,.4)"></div>
+        </div>
+      </div>
+      <div class="product-name">ROUGE NOIR</div>
+      <div class="product-notes">Oud · Rose Absolute · Saffron</div>
+      <div class="product-price">€ 420</div>
+    </div>
+    <div class="product reveal reveal-delay-1">
+      <div class="product-visual">
+        <div class="product-bottle">
+          <div class="bottle-cap"></div>
+          <div class="bottle-neck"></div>
+          <div class="bottle-body" style="background:linear-gradient(135deg,rgba(201,169,97,.3),rgba(139,100,40,.2));border-color:rgba(201,169,97,.5)"></div>
+        </div>
+      </div>
+      <div class="product-name">OR DU SOIR</div>
+      <div class="product-notes">Amber · Vanilla · Sandalwood</div>
+      <div class="product-price">€ 480</div>
+    </div>
+    <div class="product reveal reveal-delay-2">
+      <div class="product-visual">
+        <div class="product-bottle">
+          <div class="bottle-cap"></div>
+          <div class="bottle-neck"></div>
+          <div class="bottle-body" style="background:linear-gradient(135deg,rgba(80,60,100,.3),rgba(40,30,60,.2));border-color:rgba(140,120,180,.4)"></div>
+        </div>
+      </div>
+      <div class="product-name">NUIT VELVET</div>
+      <div class="product-notes">Iris · Violet · Musk</div>
+      <div class="product-price">€ 395</div>
+    </div>
+  </div>
+</section>
+
+<!-- Experience / Parallax Quote -->
+<section class="experience" id="experience">
+  <div class="experience-bg" id="expBg"></div>
+  <div class="experience-content">
+    <p class="experience-quote reveal">Perfume is the art that makes memory speak.</p>
+    <div class="experience-author reveal reveal-delay-1">— Charles Baudelaire</div>
+  </div>
+</section>
+
+<!-- Contact -->
+<section id="contact">
+  <div style="text-align:center;margin-bottom:80px">
+    <div class="section-label reveal">— Private Atelier —</div>
+    <h2 class="section-heading reveal reveal-delay-1" style="margin:20px auto 0">Begin your <em>journey</em></h2>
+  </div>
+  <div class="contact-wrap">
+    <div class="contact-info reveal">
+      <h3>Visit Our Maison</h3>
+      <p>By appointment only. We welcome discerning guests to experience our collection in the intimacy of our Parisian atelier.</p>
+      <div class="detail">
+        <div class="detail-label">Address</div>
+        <p>24 Rue du Faubourg Saint-Honoré<br/>75008 Paris, France</p>
+      </div>
+      <div class="detail">
+        <div class="detail-label">Correspondence</div>
+        <p>atelier@maisonnoir.paris<br/>+33 1 42 65 00 00</p>
+      </div>
+    </div>
+    <form class="reveal reveal-delay-1" id="contactForm">
+      <div class="field">
+        <input type="text" id="name" placeholder=" " required>
+        <label for="name">Your Name</label>
+      </div>
+      <div class="field">
+        <input type="email" id="email" placeholder=" " required>
+        <label for="email">Email Address</label>
+      </div>
+      <div class="field">
+        <textarea id="message" placeholder=" " required></textarea>
+        <label for="message">Your Message</label>
+      </div>
+      <button type="submit" class="magnetic filled" style="align-self:flex-start"><span>Request Appointment</span></button>
+    </form>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-logo">MAISON NOIR</div>
+  <div class="footer-tag">© MMXXVI · HAUTE PARFUMERIE · PARIS</div>
+</footer>
+
+<script>
+/* ---------- PRELOADER ---------- */
+window.addEventListener('load',()=>{
+  setTimeout(()=>{
+    document.getElementById('preloader').classList.add('done');
+    document.body.classList.add('loaded');
+    triggerHero();
+  },3200);
+});
+
+/* ---------- HERO ANIMATIONS ---------- */
+function triggerHero(){
+  document.getElementById('heroEyebrow').classList.add('show');
+  setTimeout(()=>document.getElementById('word1').classList.add('show'),400);
+  setTimeout(()=>document.getElementById('word2').classList.add('show'),700);
+  setTimeout(()=>document.getElementById('heroSub').classList.add('show'),1100);
+  setTimeout(()=>document.getElementById('heroCta').classList.add('show'),1400);
+  setTimeout(()=>document.getElementById('scrollHint').classList.add('show'),1700);
+}
+
+/* ---------- NAVBAR SCROLL ---------- */
+const nav=document.getElementById('nav');
+window.addEventListener('scroll',()=>{
+  nav.classList.toggle('scrolled',window.scrollY>60);
+  // Parallax on experience background
+  const exp=document.querySelector('.experience');
+  if(exp){
+    const rect=exp.getBoundingClientRect();
+    const offset=(rect.top/window.innerHeight)*80;
+    document.getElementById('expBg').style.transform=`translateY(${offset}px)`;
+  }
+});
+
+/* ---------- REVEAL ON SCROLL ---------- */
+const observer=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      e.target.classList.add('visible');
+      observer.unobserve(e.target);
+    }
+  });
+},{threshold:.15});
+document.querySelectorAll('.reveal').forEach(el=>observer.observe(el));
+
+/* ---------- MAGNETIC BUTTONS ---------- */
+document.querySelectorAll('.magnetic').forEach(btn=>{
+  btn.addEventListener('mousemove',e=>{
+    const rect=btn.getBoundingClientRect();
+    const x=e.clientX-rect.left-rect.width/2;
+    const y=e.clientY-rect.top-rect.height/2;
+    btn.style.transform=`translate(${x*.25}px,${y*.35}px)`;
+    btn.querySelector('span').style.transform=`translate(${x*.15}px,${y*.2}px)`;
+  });
+  btn.addEventListener('mouseleave',()=>{
+    btn.style.transform='';
+    btn.querySelector('span').style.transform='';
+  });
+});
+
+/* ---------- FORM ---------- */
+document.getElementById('contactForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const btn=e.target.querySelector('button span');
+  const original=btn.textContent;
+  btn.textContent='SENDING...';
+  setTimeout(()=>{
+    btn.textContent='APPOINTMENT REQUESTED ✓';
+    e.target.reset();
+    setTimeout(()=>btn.textContent=original,2500);
+  },1200);
+});
+
+/* ---------- SUBTLE MOUSE PARALLAX ON HERO ---------- */
+const heroContent=document.querySelector('.hero-content');
+const heroBottle=document.querySelector('.bottle');
+document.querySelector('.hero').addEventListener('mousemove',e=>{
+  const x=(e.clientX/window.innerWidth-.5)*20;
+  const y=(e.clientY/window.innerHeight-.5)*20;
+  heroContent.style.transform=`translate(${x*.3}px,${y*.3}px)`;
+  if(heroBottle)heroBottle.style.transform=`translateY(-50%) translate(${-x*.8}px,${-y*.8}px)`;
+});
+</script>
+</body>
+</html>
